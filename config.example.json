@@ -1,0 +1,32 @@
+{
+  "repos": [
+    {
+      "repo": "tlaic-se/LinKee-Community",
+      "autoApprove": true,
+      "approveOwnPrs": false,
+      "skipDrafts": true
+    }
+  ],
+  "poll": {
+    "intervalMinutes": 5,
+    "lockTimeoutSec": 1800
+  },
+  "review": {
+    "model": "claude-sonnet-5-5",
+    "timeoutSec": 300,
+    "maxDiffChars": 150000
+  },
+  "notify": {
+    "userId": "ou_xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "identity": "bot",
+    "maxChars": 3500
+  },
+  "credentials": {
+    "tokenFile": "C:/path/to/gitee-pat.txt"
+  },
+  "exec": {
+    "node": "node",
+    "claude": "claude",
+    "larkEntry": ""
+  }
+}

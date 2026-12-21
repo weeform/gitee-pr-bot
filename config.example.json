@@ -4,7 +4,8 @@
       "repo": "tlaic-se/LinKee-Community",
       "autoApprove": true,
       "approveOwnPrs": false,
-      "skipDrafts": true
+      "skipDrafts": true,
+      "gatePipelineFile": "pr-gate.yml"
     }
   ],
   "poll": {

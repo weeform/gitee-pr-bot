@@ -3,6 +3,7 @@
 轮询多个 Gitee 仓库的 open PR，自动跑一轮 AI 评审（claude -p headless），结果分级处理：
 
 - **评审通过** → 以本人 Gitee 身份自动 approve（可配置），发飞书通知
+- **测试门禁** → pass 的 PR 每轮查 gate 流水线（`gatePipelineFile`，如 `pr-gate.yml`）对该 head sha 的构建结论：SUCCESS 才 force 置「测试」检查项（CI 绿已核实，force 只用于对抗门禁不同步）；FAILED/CANCELED 不置并通知（每 sha 一次）；还在跑或无记录则等下轮。合并门禁三件套由此补齐审查+测试两项
 - **发现问题** → 评论文本暂存本地 + 飞书通知；人工确认后才发评论（`send` 命令）
 - **草稿 PR** → 只通知到达，跳过评审；转正式后自动评审
 - PR 有新提交 → 暂存评论作废，自动重评；评审失败下一轮重试

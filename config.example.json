@@ -3,9 +3,10 @@
     {
       "repo": "tlaic-se/LinKee-Community",
       "autoApprove": true,
-      "approveOwnPrs": false,
+      "approveOwnPrs": true,
       "skipDrafts": true,
-      "gatePipelineFile": "pr-gate.yml"
+      "gatePipelineFile": "pr-gate.yml",
+      "localPath": "C:/path/to/local/checkout"
     }
   ],
   "poll": {

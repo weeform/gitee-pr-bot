@@ -54,7 +54,7 @@ Register-ScheduledTask -TaskName "gitee-pr-bot" -Action $action -Trigger $trigge
 - 保留 Interactive 登录：claude 与 lark-cli 的凭据依赖用户配置，换成后台登录类型会取不到
 - node 升级后路径会变，需要重新注册
 
-用 `watch` 常驻也行（`node cli.mjs watch`），但计划任务单轮模式更稳：进程崩了下一轮自动再来。单轮带锁（`state/lock.json`，`poll.lockTimeoutSec` 默认 1800s 视为死锁接管；锁用独占创建防并发抢占）防重入。按每个 PR 评审最长 300s 估算，1800s 覆盖单轮约 6 个 PR；单轮 PR 更多时调大该值。
+用 `watch` 常驻也行（`node cli.mjs watch`），但计划任务单轮模式更稳：进程崩了下一轮自动再来。单轮带锁（`state/lock.json`，`poll.lockTimeoutSec` 默认 1800s 视为死锁接管；锁用独占创建防并发抢占）防重入。按每个 PR 评审最长 600s（`review.timeoutSec`）估算，1800s 覆盖单轮约 3 个 PR；单轮 PR 更多时调大该值。
 
 ## 命令
 

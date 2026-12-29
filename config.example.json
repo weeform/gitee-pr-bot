@@ -15,7 +15,7 @@
   },
   "review": {
     "model": "claude-sonnet-5-5",
-    "timeoutSec": 300,
+    "timeoutSec": 600,
     "maxDiffChars": 150000
   },
   "notify": {

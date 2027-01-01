@@ -1,9 +1,7 @@
 {
   "repos": [
     {
-      "repo": "tlaic-se/LinKee-Community",
-      "autoApprove": true,
-      "approveOwnPrs": true,
+      "repo": "owner/repository",
       "skipDrafts": true,
       "gatePipelineFile": "pr-gate.yml",
       "localPath": "C:/path/to/local/checkout"
@@ -16,7 +14,8 @@
   "review": {
     "model": "claude-sonnet-5-5",
     "timeoutSec": 600,
-    "maxDiffChars": 150000
+    "maxDiffChars": 150000,
+    "allowExternalData": false
   },
   "notify": {
     "userId": "ou_xxxxxxxxxxxxxxxxxxxxxxxxxxxx",

@@ -1,9 +1,9 @@
 # gitee-pr-bot
 
-轮询多个 Gitee 仓库的 open PR，自动跑一轮 AI 评审（claude -p headless），结果分级处理：
+轮询多个 Gitee 仓库的 open PR，按显式配置运行 AI 评审（claude -p headless），结果分级处理：
 
-- **评审通过** → 以本人 Gitee 身份自动置「审查通过」（本人 PR 带 force，可配置），发飞书通知
-- **测试门禁** → pass 的 PR 每轮查 gate 流水线（`gatePipelineFile`，如 `pr-gate.yml`）对该 head sha 的构建结论：SUCCESS 才 force 置「测试」检查项（CI 绿已核实，force 只用于对抗门禁不同步）；FAILED/CANCELED 不置并通知（每 sha 一次）；还在跑或无记录则等下轮。合并门禁三件套由此补齐审查+测试两项
+- **评审通过** → 发飞书通知；AI 结论仅供参考，机器人不会自动批准 PR
+- **测试门禁** → pass 的 PR 每轮查 gate 流水线（`gatePipelineFile`，如 `pr-gate.yml`）对该 head sha 的构建结论：SUCCESS 才 force 置「测试」检查项（CI 绿已核实，force 只用于对抗门禁不同步）；FAILED/CANCELED 不置并通知（每 sha 一次）；还在跑或无记录则等下轮
 - **发现问题** → 评论文本暂存本地 + 飞书通知；人工确认后才发评论（`send` 命令）
 - **草稿 PR** → 只通知到达，跳过评审；转正式后自动评审
 - PR 有新提交 → 暂存评论作废，自动重评；评审失败下一轮重试
@@ -19,8 +19,8 @@ Gitee 的 files 接口对个别文件会给不出补丁文本（`patch.diff` 为
 ```
 计划任务每 5 分钟 → node cli.mjs run（单轮，带锁防重入）
   → 拉 open PR 列表，对比 state/state.json 里的 head sha
-  → 新 PR / 新提交 → 取 diff → claude -p 评审（结构化 JSON 结论）
-  → pass   → 置「审查通过」（本人 PR 带 force）→ 飞书通知
+  → 新 PR / 新提交 → 取 diff →（显式同意后）claude -p 评审（结构化 JSON 结论）
+  → pass   → 飞书通知（不自动批准，需人工审查）
   → pr-gate 对该 sha 构建为绿 → 置「测试通过」→ 飞书通知（机器人不执行合并）
   → issues → 评论暂存 state/pending/*.md → 飞书通知 + 给出 send 命令
   → 人工确认：编辑暂存文件（可选）→ node cli.mjs send <repo> <编号>
@@ -30,9 +30,10 @@ Gitee 的 files 接口对个别文件会给不出补丁文本（`patch.diff` 为
 
 1. `git clone` 本仓库到本机
 2. `cp config.example.json config.json`，填：
-   - `repos[]`：仓库与动作开关（`autoApprove` / `approveOwnPrs` / `skipDrafts` / `gatePipelineFile` / `localPath`）
+   - `repos[]`：仓库与动作开关（`skipDrafts` / `gatePipelineFile` / `localPath`）
+   - `review.allowExternalData`：默认为 `false`；仅在确认 PR 元数据和完整 diff 可以发送给 Claude 配置的评审提供方后，才显式设为 `true`
    - `notify.userId`：接收通知的飞书 open_id（`ou_` 开头）
-   - `credentials.tokenFile`：Gitee 私人令牌文件路径（PAT 需能读 PR、写评论、approve）
+   - `credentials.tokenFile`：Gitee 私人令牌文件路径（PAT 需能读 PR、写评论和设置测试门禁）
    - `exec.larkEntry`：lark-cli 的 `run.js` 绝对路径（Windows 下 PATH 里的是 sh 脚本，Node 直接 spawn 不了）
    - `exec.claude`：claude 可执行文件绝对路径（`.exe` 或入口 js）
 3. 验证：`node cli.mjs run --dry-run`（只读，不发任何东西）
@@ -70,11 +71,12 @@ node cli.mjs review-diff <文件>  # 本地测试评审链路（diff 文件 → 
 
 `send` 前可以编辑暂存文件（`state/pending/<owner>_<repo>-<编号>.md`），发出的是编辑后的内容。
 
-## 凭据与边界
+## 凭据与数据边界
 
 - Gitee PAT 只从 `credentials.tokenFile` 或环境变量 `GITEE_BOT_TOKEN` 读取，不进仓库（`config.json` 已 gitignore）
-- 评审动作只读仓库（拉 diff）；写动作仅「审查通过」与「测试通过」两个门禁项及发评论，**机器人从不执行合并**
-- 机器人使用本人身份：Gitee 上审查显示为本账号审查，属"授权 AI 代审"。本人 PR 同样自动置门禁（`approveOwnPrs` 默认开启；Gitee 不允许作者自审，本人 PR 的审查通过走 force，仅仓库管理员生效）
+- PAT 通过 HTTP `Authorization` 请求头发送，不放入 URL 查询参数
+- 评审会将仓库名、PR 标题/描述、作者登录名、分支名和完整 diff 传给 `exec.claude` 配置的评审进程及其服务提供方。`review.allowExternalData` 默认关闭；设置为 `true` 前应确认数据处理与隐私要求。需要严格保密的仓库不要启用外部评审提供方
+- AI 评审结论仅供参考，机器人不自动批准 PR；「测试」门禁仅在独立核实 CI 构建成功后设置，机器人从不执行合并
 - 评审评论发出时自带标注：`AI 评审（经人工确认后发出）`
 
 ## 日志

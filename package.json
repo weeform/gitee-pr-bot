@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Poll Gitee repos for open PRs, run AI review, auto-approve or stage findings for manual confirmation",
+  "description": "Poll Gitee repos for open PRs, run AI review, or stage findings for manual confirmation",
   "scripts": {
     "run": "node cli.mjs run",
-    "watch": "node cli.mjs watch"
+    "watch": "node cli.mjs watch",
+    "test": "node --test"
   }
 }
